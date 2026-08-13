@@ -3,6 +3,8 @@ yfinance
 pandas
 numpy
 requests
+lxml          # enables the S&P 500 universe scrape + Ticker.earnings_dates
+websockets    # yfinance live WebSocket stream (realtime/ws_stream.py)
 
 # Phase 0 infrastructure
 celery>=5.3

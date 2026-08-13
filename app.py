@@ -20,6 +20,7 @@ from stockpredict.aggregator import DataAggregator
 from stockpredict.config import HORIZONS, config, DEFAULT_REFRESH_SECONDS
 from stockpredict import storage, userprefs, market
 from realtime import store as intraday_store
+from realtime.ws_stream import LiveStreamer
 from news import service as news_service
 from scanners import service as scanners_service
 from alerts.engine import SUPPORTED_OPS, SUPPORTED_FIELDS, FIELD_LABELS
@@ -134,6 +135,9 @@ class App(tk.Tk):
         self.after(1700, self._poll_scanners)
         self.after(1000, self._tick)
         self.after(3000, lambda: threading.Thread(target=self._check_updates, daemon=True).start())
+        self.live = None
+        self.after(1500, self._start_live)
+        self.after(4000, self._poll_live)
 
     def _load_last_snapshot(self):
         """Show the most recent saved run instantly (may be from a Celery job)."""
@@ -243,6 +247,8 @@ class App(tk.Tk):
         # Market session + next-refresh indicator (right side).
         self.market_lbl = tk.Label(bar, text="", bg=BG, fg=MUTED, font=("Segoe UI Semibold", 9))
         self.market_lbl.pack(side="right")
+        self._live_badge = tk.Label(bar, text="", bg=BG, fg=RED, font=("Segoe UI Semibold", 9))
+        self._live_badge.pack(side="right", padx=(0, 12))
         self.updated_lbl = ttk.Label(bar, text="", style="Muted.TLabel")
         self.updated_lbl.pack(side="right", padx=(0, 14))
         # Update banner (hidden until a newer release is detected).
@@ -1065,6 +1071,37 @@ class App(tk.Tk):
                     pass
         threading.Thread(target=_beep, daemon=True).start()
 
+    # ---------------------------------------------------- live price stream
+    def _start_live(self):
+        """Best-effort live price stream (yfinance WebSocket) for the watchlist."""
+        try:
+            from stockpredict.config import DEFAULT_WATCHLIST
+            self.live = LiveStreamer(list(DEFAULT_WATCHLIST), publish_redis=True)
+            self.live.start()
+        except Exception:
+            self.live = None
+
+    def _poll_live(self):
+        """Overlay live last-prices onto the Intraday tab; update the LIVE badge."""
+        latest = {}
+        try:
+            latest = dict(self.live.latest) if self.live else {}
+        except Exception:
+            latest = {}
+        if latest:
+            tree = self.intraday_tree
+            for iid in tree.get_children(""):
+                if "empty" in tree.item(iid, "tags"):
+                    continue
+                q = latest.get(tree.set(iid, "ticker"))
+                if q and q.get("price") is not None:
+                    tree.set(iid, "last", f"${q['price']:,.2f}")
+        connected = bool(getattr(self.live, "connected", False))
+        self._live_badge.config(
+            text=(f"🔴 LIVE · {len(latest)}" if connected and latest else ""),
+            fg=RED if connected else MUTED)
+        self.after(3000, self._poll_live)
+
     # -------------------------------------------------------- update check
     def _check_updates(self):
         try:
@@ -1278,6 +1315,11 @@ class App(tk.Tk):
             pass
         try:
             self.agg.stop()
+        except Exception:
+            pass
+        try:
+            if self.live:
+                self.live.stop()
         except Exception:
             pass
         self.destroy()
