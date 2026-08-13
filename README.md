@@ -30,7 +30,8 @@ validated by a point-in-time backtesting harness. Ships as a **standalone Window
 
 > The build is **unsigned**, so Windows SmartScreen may warn on first launch —
 > click *More info → Run anyway*. Data lives in `%LOCALAPPDATA%\stockpredict`.
-> No auto-update yet: grab the newest release to upgrade.
+> The app **checks for a newer release on startup** and shows a one-click download
+> prompt (disable with `STOCKPREDICT_NO_UPDATE_CHECK=1`); it never updates silently.
 
 📄 **Project landing page:** [`index.html`](index.html) (GitHub Pages-ready).
 🗺️ **Roadmap & phase status:** [`ROADMAP.md`](ROADMAP.md).

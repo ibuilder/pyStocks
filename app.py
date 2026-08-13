@@ -133,6 +133,7 @@ class App(tk.Tk):
         self.after(1300, self._poll_news)
         self.after(1700, self._poll_scanners)
         self.after(1000, self._tick)
+        self.after(3000, lambda: threading.Thread(target=self._check_updates, daemon=True).start())
 
     def _load_last_snapshot(self):
         """Show the most recent saved run instantly (may be from a Celery job)."""
@@ -244,6 +245,9 @@ class App(tk.Tk):
         self.market_lbl.pack(side="right")
         self.updated_lbl = ttk.Label(bar, text="", style="Muted.TLabel")
         self.updated_lbl.pack(side="right", padx=(0, 14))
+        # Update banner (hidden until a newer release is detected).
+        self.update_lbl = tk.Label(bar, text="", bg=BG, fg=GREEN,
+                                   font=("Segoe UI Semibold", 9), cursor="hand2")
 
     # ----------------------------------------------------------------- tabs
     def _build_tabs(self):
@@ -1061,6 +1065,23 @@ class App(tk.Tk):
                     pass
         threading.Thread(target=_beep, daemon=True).start()
 
+    # -------------------------------------------------------- update check
+    def _check_updates(self):
+        try:
+            from stockpredict import updates, __version__
+            info = updates.check_for_update(__version__)
+            if info:
+                self._queue.put(("update_available", info))
+        except Exception:
+            pass
+
+    def _show_update(self, info):
+        url = info.get("download") or info.get("url")
+        self.update_lbl.config(text=f"⬇ {info['latest']} available — update")
+        self.update_lbl.pack(side="right", padx=(0, 14))
+        self.update_lbl.bind("<Button-1>", lambda e: webbrowser.open(url))
+        self._set_status(f"A newer release ({info['latest']}) is available — click ⬇ to download.")
+
     def _tick(self):
         """1 Hz: market session label + countdown to the next scheduled refresh."""
         try:
@@ -1088,6 +1109,8 @@ class App(tk.Tk):
                 elif kind == "intraday_chart":
                     ticker, bars = payload
                     self._render_intraday_chart(ticker, bars)
+                elif kind == "update_available":
+                    self._show_update(payload)
                 elif kind == "news":
                     if payload:
                         self._render_news(payload)

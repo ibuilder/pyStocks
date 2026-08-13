@@ -7,6 +7,10 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Startup update check** — compares the running version to the latest GitHub
+  release and, if newer, shows a one-click ⬇ download prompt in the header (stdlib
+  only; opt out with `STOCKPREDICT_NO_UPDATE_CHECK=1`). Never updates silently.
+- **Download button** on the landing page + README linking to the latest-release exe.
 - **Kronos evaluation harness** (`forecast/`) — vetted the [Kronos](https://github.com/shiyu-coder/Kronos)
   candlestick foundation model as a potential forecasting upgrade, behind a
   pluggable `Forecaster` interface (optional PyTorch dependency, never bundled).
