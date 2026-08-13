@@ -7,6 +7,10 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Live price streaming** (`realtime/ws_stream.py`) via yfinance's WebSocket — the
+  Intraday tab overlays real-time last-prices with a 🔴 LIVE badge; best-effort and
+  unofficial, degrades to polled 5-minute bars. Publishes to Redis (`live:latest`).
+  Adds `lxml` (S&P 500 scrape + earnings dates) and `websockets` to requirements.
 - **Startup update check** — compares the running version to the latest GitHub
   release and, if newer, shows a one-click ⬇ download prompt in the header (stdlib
   only; opt out with `STOCKPREDICT_NO_UPDATE_CHECK=1`). Never updates silently.
