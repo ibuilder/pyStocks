@@ -7,6 +7,11 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Single-asset signal backtester** (`backtest/signal_bt.py`) — validates whether an
+  alert/scanner *setup* is tradeable (win rate, expectancy, profit factor, SQN,
+  Sortino, Calmar, max DD vs buy-and-hold). Reuses the alert-engine conditions; no
+  lookahead. Borrows the metric ideas from backtesting.py without the AGPL dependency
+  (which would conflict with this MIT, distributed app) or its single-asset limitation.
 - **Live price streaming** (`realtime/ws_stream.py`) via yfinance's WebSocket — the
   Intraday tab overlays real-time last-prices with a 🔴 LIVE badge; best-effort and
   unofficial, degrades to polled 5-minute bars. Publishes to Redis (`live:latest`).
