@@ -42,6 +42,18 @@ def refresh_intraday(tickers: list[str] | None = None, interval: str = "5m",
     except Exception:
         pass
 
+    # Merge earnings catalysts (days to next earnings) — alertable + scannable.
+    try:
+        from stockpredict.catalysts import load_latest as load_cat
+        cats = load_cat()
+        for t, ind in snapshot.items():
+            c = cats.get(t)
+            if c:
+                ind["days_to_earnings"] = c.get("days_to_earnings")
+                ind["next_earnings"] = c.get("next_earnings")
+    except Exception:
+        pass
+
     persisted = store.publish(snapshot)
     if progress:
         progress(f"Computed {len(snapshot)} tickers "

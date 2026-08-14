@@ -47,6 +47,11 @@ app.conf.beat_schedule = {
         "task": "stockpredict.tasks.refresh_news",
         "schedule": crontab(minute="*/10", hour="7-20", day_of_week="mon-fri"),
     },
+    # Earnings-date catalysts once a day (pre-market).
+    "earnings-catalysts": {
+        "task": "stockpredict.tasks.refresh_catalysts",
+        "schedule": crontab(hour=7, minute=15, day_of_week="mon-fri"),
+    },
     # Intraday research refresh every minute during the cash session.
     "intraday-indicators": {
         "task": "stockpredict.tasks.refresh_intraday",

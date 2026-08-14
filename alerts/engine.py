@@ -39,6 +39,7 @@ SUPPORTED_FIELDS = [
     ("last", "Last price", "num"),
     ("news_sentiment", "News sentiment", "num"),
     ("news_count", "News count", "num"),
+    ("days_to_earnings", "Days to earnings", "num"),
     ("above_or_high", "Above opening-range high", "bool"),
     ("below_or_low", "Below opening-range low", "bool"),
     ("above_ema9", "Above EMA9", "bool"),

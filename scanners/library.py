@@ -26,6 +26,10 @@ SCANS: list[dict] = [
     {"name": "Negative News Movers",
      "filters": [{"field": "news_sentiment", "op": "<", "value": -0.2},
                  {"field": "rvol", "op": ">", "value": 1.0}], "sort": "news_sentiment", "desc": False},
+    {"name": "Earnings This Week (≤5d)",
+     "filters": [{"field": "days_to_earnings", "op": ">=", "value": 0},
+                 {"field": "days_to_earnings", "op": "<=", "value": 5}],
+     "sort": "days_to_earnings", "desc": False},
 ]
 
 SCANS_BY_NAME = {s["name"]: s for s in SCANS}
