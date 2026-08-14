@@ -138,6 +138,7 @@ class App(tk.Tk):
         self.live = None
         self.after(1500, self._start_live)
         self.after(4000, self._poll_live)
+        self.after(2500, lambda: threading.Thread(target=self._fetch_catalysts, daemon=True).start())
 
     def _load_last_snapshot(self):
         """Show the most recent saved run instantly (may be from a Celery job)."""
@@ -1070,6 +1071,16 @@ class App(tk.Tk):
                 except Exception:
                     pass
         threading.Thread(target=_beep, daemon=True).start()
+
+    def _fetch_catalysts(self):
+        """One-off earnings-date fetch on startup (TTL-cached; no-op after)."""
+        try:
+            from stockpredict.catalysts import refresh
+            from stockpredict.config import DEFAULT_WATCHLIST
+            refresh(list(DEFAULT_WATCHLIST), chunk=1000,
+                    progress=lambda m: self._queue.put(("status", m)))
+        except Exception:
+            pass
 
     # ---------------------------------------------------- live price stream
     def _start_live(self):

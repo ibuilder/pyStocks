@@ -7,6 +7,11 @@ to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Earnings-date catalysts** (`stockpredict/catalysts.py`) — fetches the next
+  earnings date per ticker (yfinance `Ticker.calendar`, no lxml) and merges
+  `days_to_earnings` into the intraday snapshot, making it alertable and scannable.
+  Ships an "Earnings within 5 days" alert rule and an "Earnings This Week" scanner;
+  daily Celery refresh + a startup fetch.
 - **Single-asset signal backtester** (`backtest/signal_bt.py`) — validates whether an
   alert/scanner *setup* is tradeable (win rate, expectancy, profit factor, SQN,
   Sortino, Calmar, max DD vs buy-and-hold). Reuses the alert-engine conditions; no

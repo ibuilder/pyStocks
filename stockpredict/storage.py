@@ -235,6 +235,9 @@ DEFAULT_ALERT_RULES = [
     {"name": "Negative news + volume", "scope": "*", "cooldown_sec": 3600,
      "conditions": [{"field": "news_sentiment", "op": "<", "value": -0.3},
                     {"field": "rvol", "op": ">", "value": 1.5}]},
+    {"name": "Earnings within 5 days", "scope": "*", "cooldown_sec": 86400,
+     "conditions": [{"field": "days_to_earnings", "op": ">=", "value": 0},
+                    {"field": "days_to_earnings", "op": "<=", "value": 5}]},
 ]
 
 

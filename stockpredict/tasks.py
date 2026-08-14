@@ -45,6 +45,19 @@ def refresh_news(self):
         raise self.retry(exc=exc)
 
 
+@app.task(name="stockpredict.tasks.refresh_catalysts", bind=True, max_retries=1, default_retry_delay=120)
+def refresh_catalysts(self):
+    """Refresh next-earnings dates for the universe (daily)."""
+    try:
+        from .catalysts import refresh
+        from .data import get_universe
+        agg = refresh(get_universe(), chunk=1000, progress=lambda m: logger.info(m))
+        return {"tickers": len(agg)}
+    except Exception as exc:
+        logger.warning("catalysts refresh failed, retrying: %s", exc)
+        raise self.retry(exc=exc)
+
+
 @app.task(name="stockpredict.tasks.refresh_intraday", bind=True, max_retries=2, default_retry_delay=10)
 def refresh_intraday(self):
     """Pull intraday bars, compute indicators, publish snapshot to Redis."""
