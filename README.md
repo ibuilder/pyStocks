@@ -162,6 +162,26 @@ Produces a self-contained **HTML tearsheet** (equity curves, metrics, caveats) i
 (IC)** — rank correlation between predicted score and realized forward return. An
 IC t-stat above ~2 is the bar for "the signal is real."
 
+### Single-asset signal backtest (are alert setups tradeable?)
+
+The ranking backtest validates the *model*; a separate harness validates **tradeable
+single-instrument setups** — "if I actually traded this alert, would it make money?"
+It reuses the **alert-engine conditions** (so a rule and its backtest can't diverge),
+enters the bar *after* the signal (no lookahead), and reports the full trade-quality
+suite — win rate, **expectancy, profit factor, SQN, Sortino, Calmar**, max drawdown —
+benchmarked against buy-and-hold.
+
+```powershell
+python -m backtest.signal_bt --ticker NVDA --rule momentum
+python -m backtest.signal_bt --ticker AAPL --rule oversold --stop -0.03 --target 0.06
+```
+
+> **Why not [backtesting.py](https://github.com/kernc/backtesting.py)?** Two reasons:
+> it's **AGPL-3.0** (would force AGPL onto this MIT, distributed app), and it's
+> **single-asset only** — it can't express the cross-sectional ranking model. We
+> borrowed its excellent trade-quality *metrics* into our own MIT `signal_bt.py`
+> instead of taking the dependency.
+
 **Honest findings on the current default universe (10y):**
 
 | Horizon | Excess CAGR vs benchmark | IC (t-stat) | Verdict |
