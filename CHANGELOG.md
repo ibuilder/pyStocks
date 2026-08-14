@@ -6,6 +6,8 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] — Live data, catalysts & signal validation
+
 ### Added
 - **Earnings-date catalysts** (`stockpredict/catalysts.py`) — fetches the next
   earnings date per ticker (yfinance `Ticker.calendar`, no lxml) and merges
@@ -73,5 +75,6 @@ to follow [Semantic Versioning](https://semver.org/).
 - UX: click-to-sort columns, ticker filter, CSV export, embedded intraday chart,
   price sparklines, market-session indicator, persisted preferences.
 
-[Unreleased]: https://github.com/ibuilder/pyStocks/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ibuilder/pyStocks/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ibuilder/pyStocks/releases/tag/v1.1.0
 [1.0.0]: https://github.com/ibuilder/pyStocks/releases/tag/v1.0.0

@@ -8,4 +8,4 @@ with explicit confidence indicators. Markets are noisy; treat every number as an
 estimate with wide error bars.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
